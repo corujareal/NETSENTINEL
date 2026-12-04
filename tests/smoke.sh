@@ -2,7 +2,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 bash -n netsentinel.sh
-bash netsentinel.sh --version | grep -F 'NETSENTINEL 2.0.0'
+bash -n install-deps.sh
+bash netsentinel.sh --version | grep -F 'NETSENTINEL 2.0.1'
 bash netsentinel.sh --help | grep -F 'restart SERVICO'
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT

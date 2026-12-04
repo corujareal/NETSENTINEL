@@ -15,7 +15,7 @@
 
 **Linux Server & Network Diagnostics Toolkit**
 
-![Version](https://img.shields.io/badge/version-2.0.0-C40233?style=flat-square)
+![Version](https://img.shields.io/badge/version-2.0.1-C40233?style=flat-square)
 ![Bash](https://img.shields.io/badge/Bash-101010?style=flat-square&logo=gnubash&logoColor=C40233)
 ![Linux](https://img.shields.io/badge/Linux-101010?style=flat-square&logo=linux&logoColor=C40233)
 
@@ -27,19 +27,39 @@
 
 ## 01 // Visão geral
 
-NETSENTINEL reúne diagnósticos de servidores Linux e conectividade em um menu interativo em português e uma CLI utilizável em scripts. As consultas são somente leitura, exceto o comando explícito de reinício de serviço. Não instala pacotes nem eleva privilégios automaticamente.
+NETSENTINEL reúne diagnósticos de servidores Linux e conectividade em um menu interativo em português e uma CLI utilizável em scripts. As consultas são somente leitura, exceto o comando explícito de reinício de serviço. Oferece instalação de dependências ausentes com confirmação explícita; não eleva privilégios sem autorização.
 
 ## 02 // Instalação
 
 ```bash
 git clone https://github.com/corujareal/NETSENTINEL.git
 cd NETSENTINEL
-bash netsentinel.sh --help
-bash netsentinel.sh doctor
-bash netsentinel.sh
+./netsentinel.sh --help
+./netsentinel.sh doctor
+./netsentinel.sh
 ```
 
-Bash 4+ e GNU coreutils (timeout) são necessários; os demais comandos são opcionais conforme o módulo. Em Debian/Ubuntu, instale conforme necessário: iproute2, procps, iputils-ping, netcat-openbsd, curl e coreutils. Em outras distribuições, consulte os pacotes equivalentes. Não execute toda a ferramenta como root por padrão.
+Bash 4+ e GNU coreutils (timeout) são necessários para os diagnósticos; os demais comandos são opcionais conforme o módulo. Não execute toda a ferramenta como root por padrão.
+
+### Instalação inteligente de dependências
+
+Ao abrir o menu, o programa detecta o gerenciador de pacotes e oferece a instalação apenas se comandos de diagnóstico estiverem ausentes. Também é possível executar manualmente:
+
+```bash
+./netsentinel.sh setup --plan
+./netsentinel.sh setup
+```
+
+| Família | Gerenciador | Cliente TCP |
+| --- | --- | --- |
+| Arch / derivados | pacman | openbsd-netcat |
+| Debian / Ubuntu / derivados | apt-get | netcat-openbsd |
+| Fedora / derivados | dnf | nmap-ncat |
+| Sistemas RPM legados | yum | nmap-ncat |
+
+O instalador aceita nc ou ncat já disponível. Não exige hping3 nem o comando service; usa systemctl ou OpenRC quando existentes. Não instala firewalls ou sistemas de init. Gerenciadores não reconhecidos recebem instruções manuais, sem bloquear o menu.
+
+No Arch, mantenha o sistema atualizado (`sudo pacman -Syu`, executado conscientemente por você). O setup usa `pacman -S --needed`, sem atualizar índices isoladamente ou realizar um upgrade completo sem autorização. Se a instalação falhar, o menu continua acessível; execute doctor para conferir as capacidades restantes.
 
 ## 03 // Módulos
 
@@ -58,6 +78,7 @@ Bash 4+ e GNU coreutils (timeout) são necessários; os demais comandos são opc
 | http URL | Código HTTP e tempos DNS, conexão e total |
 | firewall | Consulta local nftables, UFW ou iptables, sem modificações |
 | doctor | Disponibilidade de dependências |
+| setup [--plan] | Detecta e instala dependências ausentes com confirmação; --plan apenas mostra a lista |
 | report | Diagnóstico local em stdout |
 | restart SERVICO | Reinício com root e confirmação interativa |
 
@@ -76,7 +97,7 @@ Proteja o relatório: pode conter endereços, usuários, processos e outras info
 ## 05 // Comportamento e limitações
 
 - Comandos externos têm limite de 12 segundos, com até 2 segundos adicionais para encerramento.
-- Dependências ausentes são informadas por módulo; o menu permanece utilizável.
+- Dependências ausentes são informadas por módulo; o menu permanece utilizável. A instalação é opcional e usa os repositórios configurados no sistema.
 - Alguns dados de processos, logs e firewall exigem privilégios ou grupos específicos.
 - Ausência de resposta ICMP não significa que o host esteja offline.
 - O teste TCP confirma somente a conexão observada. Não determina se uma porta está filtrada.
@@ -89,7 +110,9 @@ Proteja o relatório: pode conter endereços, usuários, processos e outras info
 
 ```bash
 bash -n netsentinel.sh
+bash -n install-deps.sh
 bash tests/smoke.sh
+bash tests/setup.sh
 ```
 
 Os testes usam comandos simulados para validar entradas e evitar ações administrativas ou conexões externas.

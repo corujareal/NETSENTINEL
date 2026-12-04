@@ -3,7 +3,7 @@
 set -u
 set -o pipefail
 
-VERSION=2.0.0
+VERSION=2.0.1
 RED='' RESET=''
 if [[ -t 1 && -z ${NO_COLOR+x} ]]; then RED=$'\033[38;5;196m'; RESET=$'\033[0m'; fi
 title() { printf '\n%s// %s%s\n' "$RED" "$*" "$RESET"; }
@@ -29,7 +29,7 @@ valid_url() { [[ $1 =~ ^https?://[a-zA-Z0-9\[][^[:space:][:cntrl:]@]*$ ]] && [[ 
 
 health() {
     local rc=0
-    title 'HOST / IDENTIDADE'; run hostname || rc=1; run uname -srmo || rc=1
+    title 'HOST / IDENTIDADE'; run uname -n || rc=1; run uname -srmo || rc=1
     run uptime || rc=1
     title 'MEMÓRIA'; run free -h || rc=1
     title 'DISCO E INODES'; run df -hT -l || rc=1; run df -i -l || rc=1
@@ -91,7 +91,9 @@ ping_check() {
 tcp_check() {
     valid_host "$1" && valid_port "$2" || { invalid 'Host ou porta inválida.'; return 2; }
     title 'TESTE TCP / ENDPOINT ÚNICO'
-    if run nc -z -w 3 "$1" "$((10#$2))"; then printf '[+] Conexão TCP estabelecida.\n'
+    local client=nc
+    if ! has nc && has ncat; then client=ncat; fi
+    if run "$client" -z -w 3 "$1" "$((10#$2))"; then printf '[+] Conexão TCP estabelecida.\n'
     else warn 'Conexão não estabelecida; causa indeterminada.'; return 1; fi
 }
 http_check() {
@@ -111,10 +113,11 @@ firewall() {
 doctor() {
     title 'DEPENDÊNCIAS E CAPACIDADES'
     local cmd missing=0
-    for cmd in timeout hostname uname uptime free df ps ip ss systemctl rc-status rc-service journalctl getent ping nc curl nft ufw iptables; do
+    for cmd in timeout uname uptime free df ps ip ss systemctl rc-status rc-service journalctl getent ping nc ncat curl nft ufw iptables; do
         if has "$cmd"; then printf '[OK] %s\n' "$cmd"
         else printf '[--] %s (opcional, exceto timeout)\n' "$cmd"; fi
     done
+    if has nc || has ncat; then printf '[OK] Cliente TCP disponível.\n'; else printf '[--] Cliente TCP ausente (nc/ncat).\n'; fi
     has timeout || missing=1
     return "$missing"
 }
@@ -124,6 +127,11 @@ report() {
     printf 'Atenção: o relatório pode conter informações internas.\n'
     health || rc=1; network || rc=1; ports || rc=1
     return "$rc"
+}
+setup_deps() {
+    local dir
+    dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd) || return 1
+    bash "$dir/install-deps.sh" "$@"
 }
 help_text() {
     cat <<'HELP'
@@ -142,6 +150,8 @@ Uso: netsentinel.sh [comando] [argumentos]
   http URL             status e latência HTTP(S)
   firewall             regras/status do firewall local
   doctor               dependências disponíveis
+  setup                instalar dependências ausentes (com confirmação)
+  setup --plan         mostrar pacotes sem instalar
   report               relatório local para stdout
   restart SERVICO      exige root e confirmação interativa
   --help | --version
@@ -166,6 +176,10 @@ dispatch() {
         logs)
             [[ $# -le 1 ]] || { invalid 'Informe no máximo um serviço.'; return 2; }
             logs "$@" ;;
+        setup)
+            if [[ $# -eq 0 ]]; then setup_deps --install
+            elif [[ $# -eq 1 && $1 == --plan ]]; then setup_deps --plan
+            else invalid 'Uso: setup [--plan]'; fi ;;
         --help|-h) help_text ;;
         --version|-V) printf 'NETSENTINEL %s\n' "$VERSION" ;;
         *) invalid "Comando desconhecido: $cmd";;
@@ -178,7 +192,7 @@ menu() {
         printf '%s\n' '01 Saúde do servidor' '02 Interfaces e rotas' '03 Portas locais' \
           '04 Serviços' '05 Serviços com falha' '06 Status de serviço' '07 Logs recentes' \
           '08 DNS' '09 Ping' '10 Teste TCP' '11 Saúde HTTP(S)' '12 Firewall' \
-          '13 Doctor' '14 Relatório' '15 Reiniciar serviço' '00 Sair'
+          '13 Doctor' '14 Relatório' '15 Reiniciar serviço' '16 Instalar dependências' '00 Sair'
         printf 'Selecione: '; IFS= read -r op || return 0
         case "$op" in
             0|00) return 0;;
@@ -191,11 +205,11 @@ menu() {
                 if [[ -n $arg ]]; then logs "$arg"; else logs; fi;;
             10) printf 'Host: '; IFS= read -r arg || return 0
                 printf 'Porta: '; IFS= read -r port || return 0; tcp_check "$arg" "$port";;
-            12) firewall;; 13) doctor;; 14) report;; *) warn 'Opção inválida.';;
+            12) firewall;; 13) doctor;; 14) report;; 16) setup_deps --install;; *) warn 'Opção inválida.';;
         esac
         printf '\nEnter para continuar... '; IFS= read -r arg || return 0
     done
 }
 if [[ $# -eq 0 ]]; then
-    if [[ -t 0 ]]; then menu; else help_text; fi
+    if [[ -t 0 ]]; then setup_deps --offer || :; menu; else help_text; fi
 else dispatch "$@"; fi
