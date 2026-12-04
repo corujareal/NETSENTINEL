@@ -1,29 +1,72 @@
-# IP Decoder
+<div align="center">
 
-A modular Bash script that bundles several network and system utilities into a single, colorful terminal menu. It is not just about IP addresses – it helps you:
+# NETSENTINEL
 
-- View system information (uptime, current directory, user).
-- Restart services and inspect running processes/open ports.
-- Discover live hosts on a local network (ICMP sweep).
-- Scan a specific port across a subnet.
-- Extract domain names from a web page and resolve their IP addresses.
+<pre>
+       .--------.
+      / .------. \
+     | /   |    \ |
+     | |---+--* | |
+     | \   |    / |
+      \ '------' /
+       '--------'
+       NET // 01
+</pre>
 
-All of this with a styled banner and straightforward prompts. **Every pause is now a “Press Enter to continue” – you control the pace.**
+**Network & System Diagnostics Toolkit**
 
-## Prerequisites
+![Bash](https://img.shields.io/badge/Bash-101010?style=flat-square&logo=gnubash&logoColor=C40233)
+![Linux](https://img.shields.io/badge/Linux-101010?style=flat-square&logo=linux&logoColor=C40233)
+![CLI](https://img.shields.io/badge/interface-CLI-C40233?style=flat-square)
 
-The script **can automatically install** the required tools on many Linux distributions (see below). If you prefer to install them manually, here is what it needs:
+Previously known as IP Decoder.
 
-| Tool   | Why it is used                      |
-|--------|-------------------------------------|
-| bash   | Script interpreter                  |
-| figlet | Stylized banners                    |
-| ping   | Host discovery (ICMP)               |
-| hping3 | Port scanning                       |
-| ss     | Listing open ports                  |
-| wget   | Downloading HTML for parsing        |
-| host   | Resolving domains to IP             |
-| grep, awk, cut, ps, rm | Text processing and system commands |
+</div>
+
+---
+
+## 01 // Overview
+
+NetSentinel is an interactive Bash toolkit for Linux network discovery and local system diagnostics. It consolidates common utilities into a menu rather than acting as a standalone IP decoder.
+
+The new name is used in this documentation; the repository, script filename and internal IP DECODER banner remain unchanged.
+
+## 02 // Modules
+
+| Menu | Module | Function |
+| --- | --- | --- |
+| 1 | System | Displays uptime, current directory and current user |
+| 2 | Services | Restarts a selected local service and inspects processes and listening TCP ports |
+| 3 | IPnet | Discovers ICMP-responsive hosts within an IPv4 /24-style range |
+| 4 | Network port check | Sends TCP probes for one selected port across that range |
+| 5 | HTML parsing | Extracts candidate domains from page links and resolves IPv4 addresses |
+| 0 | Exit | Closes the program |
+
+## 03 // Installation
+
+```bash
+git clone https://github.com/corujareal/ipdecoder
+cd ipdecoder
+chmod +x ipdecoder.sh
+./ipdecoder.sh
+```
+
+The script checks dependencies and asks before installing missing packages. It recognizes APT, Pacman, DNF, YUM, Zypper and APK. Package availability varies by distribution. Linux and Bash are required; the interface is currently in Portuguese.
+
+### Dependencies
+
+| Utility | Purpose |
+| --- | --- |
+| figlet | Terminal banners |
+| ping | ICMP discovery |
+| hping3 | TCP probes |
+| ss | Listening sockets |
+| wget | HTML retrieval |
+| host | DNS resolution |
+| service / systemctl | Service administration |
+| ps, grep, awk, cut, rm, head, mktemp | Process inspection and text/file utilities |
+
+For manual installation, use your distribution's packages for these commands. The script can request sudo for installation, service restarts, socket inspection and TCP probes.
 
 Manual install examples (if you skip auto‑install):
 
@@ -38,24 +81,25 @@ sudo dnf install figlet hping3 wget bind-utils iproute initscripts procps-ng gre
 sudo pacman -S figlet hping3 wget bind-tools iproute2 systemd-sysvcompat procps-ng grep iputils gawk coreutils
 ```
 
-## Installation and usage
+## 04 // Limitations
 
-```bash
-git clone https://github.com/corujareal/ipdecoder
-cd ipdecoder
-chmod +x ipdecoder.sh
-./ipdecoder.sh
-```
+- IPv4-oriented, sequential discovery; the interface accepts the first three octets rather than arbitrary CIDR ranges.
+- An ICMP nonresponse does not establish that a host is offline.
+- A TCP response alone does not establish that a port is open; the script's response parsing is not a reliable TCP-state classifier.
+- HTML extraction is text-based rather than a complete HTML parser.
+- Restarting services changes local system state and may interrupt workloads.
+- No runtime testing or compatibility certification is implied by this documentation.
 
-When you run it for the first time, the script checks for missing dependencies and offers to install everything with a single confirmation – no need to leave the script.
+## 05 // Responsible use
 
-Navigate the menu by typing a number (1‑5, or 0 to exit). After each operation, press **Enter** to return to the menu.
+Use only on your own systems and explicitly authorized networks. Run with the minimum privileges required. Report issues or suggestions through GitHub.
 
-## Notes
+---
 
-- **Root privileges:** The script will ask for `sudo` only when a command actually needs it (e.g., port scanning, listing process names on ports, or installing packages). You can also run the whole script as root if you prefer.
-- **Compatibility:** Tested on Debian, Ubuntu, Fedora, CentOS, Arch, openSUSE, and Alpine. If your distribution is not detected, you can still install the required tools manually.
-- **Security:** All user inputs are validated. The script never passes raw input to dangerous commands without sanitisation.
-- **File handling:** Temporary files are created in `/tmp` securely and are removed automatically, even if you press Ctrl+C.
+<div align="center">
 
-Feel free to open an issue or pull request if you find a bug or want to suggest an improvement.
+**NETSENTINEL // Know your network.**
+
+[corujareal](https://github.com/corujareal)
+
+</div>
