@@ -2,16 +2,7 @@
 
 # NETSENTINEL
 
-<pre>
-       .--------.
-      / .------. \
-     | /   |    \ |
-     | |---+--* | |
-     | \   |    / |
-      \ '------' /
-       '--------'
-       NET // 02
-</pre>
+<img src="assets/banner.svg" alt="NETSENTINEL" width="880">
 
 **Linux Server & Network Diagnostics Toolkit**
 
@@ -21,9 +12,13 @@
 
 **Know your network. Understand your server.**
 
+[Português](#documentação-em-português) · [English](#english-guide)
+
 </div>
 
 ---
+
+## Documentação em português
 
 ## 01 // Visão geral
 
@@ -116,6 +111,58 @@ bash tests/setup.sh
 ```
 
 Os testes usam comandos simulados para validar entradas e evitar ações administrativas ou conexões externas.
+
+---
+
+## English guide
+
+NETSENTINEL is an interactive Bash toolkit for Linux server administration, system health and network diagnostics. Its command-line interface can also be used in scripts. Diagnostic operations are read-only; package installation and service restarts require explicit confirmation.
+
+### Installation
+
+```bash
+git clone https://github.com/corujareal/NETSENTINEL.git
+cd NETSENTINEL
+./netsentinel.sh --help
+./netsentinel.sh setup --plan
+./netsentinel.sh
+```
+
+Bash 4+ and GNU coreutils are required for diagnostic commands. On interactive startup, the application detects missing utilities and offers to install them after confirmation. Run `./netsentinel.sh setup` to launch setup manually, or `setup --plan` to inspect the package list without installing anything.
+
+| Package manager | TCP client package |
+| --- | --- |
+| Pacman (Arch and derivatives) | openbsd-netcat |
+| APT (Debian/Ubuntu and derivatives) | netcat-openbsd |
+| DNF/YUM (RPM-based systems) | nmap-ncat |
+
+The tool accepts either nc or ncat and does not install an init system or firewall. On Arch, keep the system fully updated; setup uses `pacman -S --needed` and does not refresh package indexes separately.
+
+### Command reference
+
+| Command | Function |
+| --- | --- |
+| health | Host information, uptime, memory, disk and processes |
+| network | Interfaces, IPv4/IPv6 routes and cached neighbors |
+| ports | Local TCP/UDP listening sockets |
+| services / failed | Service inventory and failed systemd services |
+| status SERVICE | Inspect a service |
+| logs [SERVICE] | Recent journal entries |
+| dns HOST / ping HOST | Name resolution and ICMP connectivity |
+| tcp HOST PORT | Test a single TCP endpoint |
+| http URL | HTTP status and timing |
+| firewall | Read-only local firewall inspection |
+| doctor / setup | Dependency inspection and optional installation |
+| report | Local diagnostic report to stdout |
+| restart SERVICE | Requires root and interactive confirmation |
+
+```bash
+./netsentinel.sh health
+./netsentinel.sh doctor
+./netsentinel.sh report > diagnostics.txt
+```
+
+The interactive interface is currently in Portuguese. Service and journal support depends on the init system and permissions; OpenRC support is partial. Missing dependencies do not block other modules. External diagnostic commands have bounded execution times. ICMP failure does not establish that a host is offline; TCP failure does not identify the exact port state. Protect diagnostic reports, which can contain internal infrastructure details. Use only on systems you own or are authorized to administer.
 
 ---
 
