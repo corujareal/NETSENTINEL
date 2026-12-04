@@ -25,7 +25,7 @@ valid_host() {
     else [[ $1 =~ ^[a-zA-Z0-9]([a-zA-Z0-9.-]*[a-zA-Z0-9.])?$ ]]; fi
 }
 valid_port() { [[ $1 =~ ^[0-9]{1,5}$ ]] && (( 10#$1 >= 1 && 10#$1 <= 65535 )); }
-valid_url() { [[ $1 =~ ^https?://[a-zA-Z0-9\[][^[:space:]@]*$ ]] && [[ ${#1} -le 2048 ]]; }
+valid_url() { [[ $1 =~ ^https?://[a-zA-Z0-9\[][^[:space:][:cntrl:]@]*$ ]] && [[ ${#1} -le 2048 ]]; }
 
 health() {
     local rc=0
@@ -97,7 +97,7 @@ tcp_check() {
 http_check() {
     valid_url "$1" || { invalid 'Informe URL HTTP(S) sem espaços ou credenciais.'; return 2; }
     title 'SAÚDE HTTP(S)'
-    run curl -q --proto '=http,https' --connect-timeout 4 --max-time 10 \
+    run curl -q --globoff --proto '=http,https' --connect-timeout 4 --max-time 10 \
       --noproxy '*' --silent --show-error --output /dev/null \
       --write-out 'HTTP %{http_code}\nDNS %{time_namelookup}s\nConexão %{time_connect}s\nTotal %{time_total}s\n' -- "$1"
 }
