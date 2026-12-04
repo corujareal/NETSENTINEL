@@ -10,89 +10,112 @@
      | \   |    / |
       \ '------' /
        '--------'
-       NET // 01
+       NET // 02
 </pre>
 
-**Network & System Diagnostics Toolkit**
+**Linux Server & Network Diagnostics Toolkit**
 
+![Version](https://img.shields.io/badge/version-2.0.1-C40233?style=flat-square)
 ![Bash](https://img.shields.io/badge/Bash-101010?style=flat-square&logo=gnubash&logoColor=C40233)
 ![Linux](https://img.shields.io/badge/Linux-101010?style=flat-square&logo=linux&logoColor=C40233)
-![CLI](https://img.shields.io/badge/interface-CLI-C40233?style=flat-square)
 
-Previously known as IP Decoder.
+**Know your network. Understand your server.**
 
 </div>
 
 ---
 
-## 01 // Overview
+## 01 // Visão geral
 
-NetSentinel is an interactive Bash toolkit for Linux network discovery and local system diagnostics. It consolidates common utilities into a menu rather than acting as a standalone IP decoder.
+NETSENTINEL reúne diagnósticos de servidores Linux e conectividade em um menu interativo em português e uma CLI utilizável em scripts. As consultas são somente leitura, exceto o comando explícito de reinício de serviço. Oferece instalação de dependências ausentes com confirmação explícita; não eleva privilégios sem autorização.
 
-The new name is used in this documentation; the repository, script filename and internal IP DECODER banner remain unchanged.
+## 02 // Instalação
 
-## 02 // Modules
+```bash
+git clone https://github.com/corujareal/NETSENTINEL.git
+cd NETSENTINEL
+./netsentinel.sh --help
+./netsentinel.sh doctor
+./netsentinel.sh
+```
 
-| Menu | Module | Function |
+Bash 4+ e GNU coreutils (timeout) são necessários para os diagnósticos; os demais comandos são opcionais conforme o módulo. Não execute toda a ferramenta como root por padrão.
+
+### Instalação inteligente de dependências
+
+Ao abrir o menu, o programa detecta o gerenciador de pacotes e oferece a instalação apenas se comandos de diagnóstico estiverem ausentes. Também é possível executar manualmente:
+
+```bash
+./netsentinel.sh setup --plan
+./netsentinel.sh setup
+```
+
+| Família | Gerenciador | Cliente TCP |
 | --- | --- | --- |
-| 1 | System | Displays uptime, current directory and current user |
-| 2 | Services | Restarts a selected local service and inspects processes and listening TCP ports |
-| 3 | IPnet | Discovers ICMP-responsive hosts within an IPv4 /24-style range |
-| 4 | Network port check | Sends TCP probes for one selected port across that range |
-| 5 | HTML parsing | Extracts candidate domains from page links and resolves IPv4 addresses |
-| 0 | Exit | Closes the program |
+| Arch / derivados | pacman | openbsd-netcat |
+| Debian / Ubuntu / derivados | apt-get | netcat-openbsd |
+| Fedora / derivados | dnf | nmap-ncat |
+| Sistemas RPM legados | yum | nmap-ncat |
 
-## 03 // Installation
+O instalador aceita nc ou ncat já disponível. Não exige hping3 nem o comando service; usa systemctl ou OpenRC quando existentes. Não instala firewalls ou sistemas de init. Gerenciadores não reconhecidos recebem instruções manuais, sem bloquear o menu.
 
-```bash
-git clone https://github.com/corujareal/ipdecoder
-cd ipdecoder
-chmod +x ipdecoder.sh
-./ipdecoder.sh
-```
+No Arch, mantenha o sistema atualizado (`sudo pacman -Syu`, executado conscientemente por você). O setup usa `pacman -S --needed`, sem atualizar índices isoladamente ou realizar um upgrade completo sem autorização. Se a instalação falhar, o menu continua acessível; execute doctor para conferir as capacidades restantes.
 
-The script checks dependencies and asks before installing missing packages. It recognizes APT, Pacman, DNF, YUM, Zypper and APK. Package availability varies by distribution. Linux and Bash are required; the interface is currently in Portuguese.
+## 03 // Módulos
 
-### Dependencies
-
-| Utility | Purpose |
+| Comando | Função |
 | --- | --- |
-| figlet | Terminal banners |
-| ping | ICMP discovery |
-| hping3 | TCP probes |
-| ss | Listening sockets |
-| wget | HTML retrieval |
-| host | DNS resolution |
-| service / systemctl | Service administration |
-| ps, grep, awk, cut, rm, head, mktemp | Process inspection and text/file utilities |
+| health | Identidade do host, uptime, carga, RAM, discos, inodes e processos por CPU |
+| network | Interfaces, rotas IPv4/IPv6 e tabela local de vizinhos |
+| ports | Sockets TCP/UDP em escuta |
+| services | Serviços systemd ou OpenRC |
+| failed | Serviços systemd com falha |
+| status SERVICO | Estado de um serviço |
+| logs [SERVICO] | Até 50 entradas do journal do boot atual |
+| dns HOST | Resolução via getent/NSS |
+| ping HOST | Teste ICMP limitado |
+| tcp HOST PORTA | Teste de conexão a um endpoint específico |
+| http URL | Código HTTP e tempos DNS, conexão e total |
+| firewall | Consulta local nftables, UFW ou iptables, sem modificações |
+| doctor | Disponibilidade de dependências |
+| setup [--plan] | Detecta e instala dependências ausentes com confirmação; --plan apenas mostra a lista |
+| report | Diagnóstico local em stdout |
+| restart SERVICO | Reinício com root e confirmação interativa |
 
-For manual installation, use your distribution's packages for these commands. The script can request sudo for installation, service restarts, socket inspection and TCP probes.
-
-Manual install examples (if you skip auto‑install):
+## 04 // Exemplos locais
 
 ```bash
-# Debian/Ubuntu
-sudo apt update && sudo apt install figlet hping3 wget dnsutils iproute2 procps grep iputils-ping gawk coreutils
-
-# Fedora
-sudo dnf install figlet hping3 wget bind-utils iproute initscripts procps-ng grep iputils gawk coreutils
-
-# Arch
-sudo pacman -S figlet hping3 wget bind-tools iproute2 systemd-sysvcompat procps-ng grep iputils gawk coreutils
+bash netsentinel.sh health
+bash netsentinel.sh ports
+bash netsentinel.sh tcp 127.0.0.1 80
+bash netsentinel.sh http http://127.0.0.1:8080/
+bash netsentinel.sh report > diagnostico.txt
 ```
 
-## 04 // Limitations
+Proteja o relatório: pode conter endereços, usuários, processos e outras informações internas. Consulte apenas sistemas e endpoints próprios ou autorizados. Não há varredura em massa, classificação de vulnerabilidades ou captura de credenciais.
 
-- IPv4-oriented, sequential discovery; the interface accepts the first three octets rather than arbitrary CIDR ranges.
-- An ICMP nonresponse does not establish that a host is offline.
-- A TCP response alone does not establish that a port is open; the script's response parsing is not a reliable TCP-state classifier.
-- HTML extraction is text-based rather than a complete HTML parser.
-- Restarting services changes local system state and may interrupt workloads.
-- No runtime testing or compatibility certification is implied by this documentation.
+## 05 // Comportamento e limitações
 
-## 05 // Responsible use
+- Comandos externos têm limite de 12 segundos, com até 2 segundos adicionais para encerramento.
+- Dependências ausentes são informadas por módulo; o menu permanece utilizável. A instalação é opcional e usa os repositórios configurados no sistema.
+- Alguns dados de processos, logs e firewall exigem privilégios ou grupos específicos.
+- Ausência de resposta ICMP não significa que o host esteja offline.
+- O teste TCP confirma somente a conexão observada. Não determina se uma porta está filtrada.
+- A consulta HTTP não segue redirecionamentos nem usa proxy; códigos 4xx/5xx são mostrados, não tratados como falha de transporte.
+- O cache de vizinhos não é inventário completo da rede.
+- Em contêineres, Termux e sistemas sem systemd, alguns módulos não estarão disponíveis. OpenRC tem suporte parcial.
+- Um timeout no reinício não garante que o serviço não tenha sido alterado: verifique seu estado antes de repetir.
 
-Use only on your own systems and explicitly authorized networks. Run with the minimum privileges required. Report issues or suggestions through GitHub.
+## 06 // Testes
+
+```bash
+bash -n netsentinel.sh
+bash -n install-deps.sh
+bash tests/smoke.sh
+bash tests/setup.sh
+```
+
+Os testes usam comandos simulados para validar entradas e evitar ações administrativas ou conexões externas.
 
 ---
 
