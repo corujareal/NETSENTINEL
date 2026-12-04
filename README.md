@@ -1,24 +1,28 @@
 <div align="center">
 
-# NETSENTINEL
-
 <img src="assets/banner.svg" alt="NETSENTINEL" width="880">
+
+# NETSENTINEL
 
 **Linux Server & Network Diagnostics Toolkit**
 
-![Version](https://img.shields.io/badge/version-2.0.1-C40233?style=flat-square)
-![Bash](https://img.shields.io/badge/Bash-101010?style=flat-square&logo=gnubash&logoColor=C40233)
-![Linux](https://img.shields.io/badge/Linux-101010?style=flat-square&logo=linux&logoColor=C40233)
+![Version](https://img.shields.io/badge/version-2.0.1-C40233?style=for-the-badge)
+![Bash](https://img.shields.io/badge/Bash-101010?style=for-the-badge&logo=gnubash&logoColor=EF365B)
+![Linux](https://img.shields.io/badge/Linux-101010?style=for-the-badge&logo=linux&logoColor=EF365B)
 
 **Know your network. Understand your server.**
 
-[Português](#documentação-em-português) · [English](#english-guide)
+[![PORTUGUÊS](https://img.shields.io/badge/PORTUGU%C3%8AS-C40233?style=for-the-badge&labelColor=101014)](#documentação-em-português) [![ENGLISH](https://img.shields.io/badge/ENGLISH-C40233?style=for-the-badge&labelColor=101014)](#english-guide) [![PROFILE](https://img.shields.io/badge/PROFILE-C40233?style=for-the-badge&labelColor=101014)](https://github.com/corujareal)
 
 </div>
+
+> **SYSTEMS & NETWORK** — Linux server health and network diagnostics / Diagnóstico de redes e servidores Linux.
 
 ---
 
 ## Documentação em português
+
+![Português — documentação](assets/section-pt.svg)
 
 ## 01 // Visão geral
 
@@ -116,6 +120,8 @@ Os testes usam comandos simulados para validar entradas e evitar ações adminis
 
 ## English guide
 
+![English — documentation](assets/section-en.svg)
+
 NETSENTINEL is an interactive Bash toolkit for Linux server administration, system health and network diagnostics. Its command-line interface can also be used in scripts. Diagnostic operations are read-only; package installation and service restarts require explicit confirmation.
 
 ### Installation
@@ -171,5 +177,13 @@ The interactive interface is currently in Portuguese. Service and journal suppor
 **NETSENTINEL // Know your network.**
 
 [corujareal](https://github.com/corujareal)
+
+</div>
+
+<div align="center">
+
+[![Coruja — Observe. Understand. Adapt.](assets/footer.svg)](https://github.com/corujareal)
+
+[Back to top / Voltar ao início](#readme)
 
 </div>
