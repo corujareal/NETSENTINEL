@@ -6,13 +6,13 @@
 
 **Linux Server & Network Diagnostics Toolkit**
 
-![Version](https://img.shields.io/badge/version-2.0.1-C40233?style=for-the-badge)
-![Bash](https://img.shields.io/badge/Bash-101010?style=for-the-badge&logo=gnubash&logoColor=EF365B)
-![Linux](https://img.shields.io/badge/Linux-101010?style=for-the-badge&logo=linux&logoColor=EF365B)
+![Version](assets/hud-tech-version.svg)
+![Bash](assets/hud-tech-bash.svg)
+![Linux](assets/hud-tech-linux.svg)
 
 **Know your network. Understand your server.**
 
-[![PORTUGUÊS](https://img.shields.io/badge/PORTUGU%C3%8AS-C40233?style=for-the-badge&labelColor=101014)](#documentação-em-português) [![ENGLISH](https://img.shields.io/badge/ENGLISH-C40233?style=for-the-badge&labelColor=101014)](#english-guide) [![PROFILE](https://img.shields.io/badge/PROFILE-C40233?style=for-the-badge&labelColor=101014)](https://github.com/corujareal)
+[![PORTUGUÊS](assets/hud-nav-pt.svg)](#documentação-em-português) [![ENGLISH](assets/hud-nav-en.svg)](#english-guide) [![PROFILE](assets/hud-nav-profile.svg)](https://github.com/corujareal)
 
 </div>
 
@@ -26,9 +26,13 @@
 
 ## 01 // Visão geral
 
+![VISÃO GERAL](assets/hud-section-01.svg)
+
 NETSENTINEL reúne diagnósticos de servidores Linux e conectividade em um menu interativo em português e uma CLI utilizável em scripts. As consultas são somente leitura, exceto o comando explícito de reinício de serviço. Oferece instalação de dependências ausentes com confirmação explícita; não eleva privilégios sem autorização.
 
 ## 02 // Instalação
+
+![INSTALAÇÃO](assets/hud-section-02.svg)
 
 ```bash
 git clone https://github.com/corujareal/NETSENTINEL.git
@@ -62,6 +66,8 @@ No Arch, mantenha o sistema atualizado (`sudo pacman -Syu`, executado consciente
 
 ## 03 // Módulos
 
+![MÓDULOS](assets/hud-section-03.svg)
+
 | Comando | Função |
 | --- | --- |
 | health | Identidade do host, uptime, carga, RAM, discos, inodes e processos por CPU |
@@ -83,6 +89,8 @@ No Arch, mantenha o sistema atualizado (`sudo pacman -Syu`, executado consciente
 
 ## 04 // Exemplos locais
 
+![EXEMPLOS LOCAIS](assets/hud-section-04.svg)
+
 ```bash
 bash netsentinel.sh health
 bash netsentinel.sh ports
@@ -95,6 +103,8 @@ Proteja o relatório: pode conter endereços, usuários, processos e outras info
 
 ## 05 // Comportamento e limitações
 
+![COMPORTAMENTO E LIMITAÇÕES](assets/hud-section-05.svg)
+
 - Comandos externos têm limite de 12 segundos, com até 2 segundos adicionais para encerramento.
 - Dependências ausentes são informadas por módulo; o menu permanece utilizável. A instalação é opcional e usa os repositórios configurados no sistema.
 - Alguns dados de processos, logs e firewall exigem privilégios ou grupos específicos.
@@ -106,6 +116,8 @@ Proteja o relatório: pode conter endereços, usuários, processos e outras info
 - Um timeout no reinício não garante que o serviço não tenha sido alterado: verifique seu estado antes de repetir.
 
 ## 06 // Testes
+
+![TESTES](assets/hud-section-06.svg)
 
 ```bash
 bash -n netsentinel.sh
