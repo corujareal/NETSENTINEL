@@ -1,0 +1,11 @@
+# Local configuration and diagnostics
+.env
+.env.*
+!.env.example
+*.log
+
+# Editor and OS artifacts
+*.swp
+*~
+.DS_Store
+Thumbs.db
